@@ -1,0 +1,89 @@
+    <div class="vending-machine">
+      <div class="machine-header">
+        <h1>Vending Machine</h1>
+        <div class="display">
+          <div class="balance">Balance: ${{ insertedMoney.toFixed(2) }}</div>
+          <div class="message" [ngClass]="messageType">{{ message }}</div>
+        </div>
+      </div>
+
+      <div class="products-grid">
+        @for (product of products; track product.id){
+        <div
+          class="product-slot"
+          [class.out-of-stock]="product.stock === 0"
+          [class.selected]="selectedProduct?.id === product.id"
+          (click)="selectProduct(product)"
+        >
+          <img [src]="product.src" [alt]="product.name" class="product-image">
+          <div class="product-info">
+            <div class="product-name">{{ product.name }}</div>
+            <div class="product-price">${{ product.price.toFixed(2) }}</div>
+            <div class="stock-info">Stock: {{ product.stock }}</div>
+          </div>
+          <div class="product-code">{{ product.id }}</div>
+        </div>
+        }
+
+      </div>
+
+      <div class="controls-section">
+        <div class="money-insertion">
+          <h3>Insert Money</h3>
+          <div class="money-buttons">
+            <button
+              *ngFor="let denomination of denominations"
+              class="money-btn"
+              (click)="insertMoney(denomination.value)"
+            >
+              {{ denomination.label }}
+            </button>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button
+            class="purchase-btn"
+            [disabled]="!canPurchase()"
+            (click)="purchaseProduct()"
+          >
+            Purchase Selected Item
+          </button>
+
+          <button
+            class="return-btn"
+            [disabled]="insertedMoney === 0"
+            (click)="returnMoney()"
+          >
+            Return Money
+          </button>
+
+          <button
+            class="restock-btn"
+            (click)="restockAll()"
+          >
+            Restock All (Admin)
+          </button>
+        </div>
+      </div>
+
+      <div class="dispensed-area" *ngIf="dispensedItems.length > 0">
+        <h3>Dispensed Items</h3>
+        <div class="dispensed-items">
+          <div *ngFor="let item of dispensedItems" class="dispensed-item">
+            {{ item.name }} - ${{ item.price.toFixed(2) }}
+          </div>
+        </div>
+        <button class="collect-btn" (click)="collectItems()">Collect Items</button>
+      </div>
+
+      <div class="change-return" *ngIf="returnedChange.length > 0">
+        <h3>Change Returned</h3>
+        <div class="change-items">
+          <div *ngFor="let change of returnedChange" class="change-item">
+            {{ change.count }}x {{ change.label }}
+          </div>
+        </div>
+        <button class="collect-change-btn" (click)="collectChange()">Collect Change</button>
+      </div>
+    </div>
